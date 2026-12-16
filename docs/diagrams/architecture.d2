@@ -1,0 +1,26 @@
+direction: down
+
+clients: "Who talks to cocker" {
+  class: group
+  mcp: "cocker-mcp\nMCP bridge for AI agents" {class: client}
+  cli: "cocker CLI\nrun · ps · compose · build" {class: client}
+  docker: "Docker clients\ndocker CLI · docker compose · IDEs" {class: client}
+}
+
+ipc: "~/.cocker/cocker.sock\ncocker's own protocol" {class: data}
+api: "~/.cocker/docker.sock\nDocker Engine API" {class: data}
+tls: "tcp :2376\noptional, mutual TLS" {class: detail}
+
+cockerd: "cockerd — one daemon per user\nimages · volumes · networks · compose\nDNS · L2 switch · port relays" {class: core}
+vz: "Virtualization.framework\nApple's hypervisor API" {class: component}
+vms: "One Linux VM per container\ncocker-init runs as PID 1" {class: vm}
+
+clients.cli -> ipc {class: arrow}
+clients.mcp -> ipc: "compose, system" {class: arrow}
+clients.mcp -> api {class: arrow}
+clients.docker -> api {class: arrow}
+ipc -> cockerd {class: arrow}
+api -> cockerd {class: arrow}
+tls -> cockerd {class: arrow}
+cockerd -> vz: "configures and starts" {class: arrow-strong}
+vz -> vms: "boots" {class: arrow-strong}
