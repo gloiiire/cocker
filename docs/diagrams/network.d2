@@ -1,0 +1,33 @@
+direction: down
+
+user: "Your browser or client\nlocalhost:8080" {class: client}
+
+host: "On the Mac" {
+  class: group
+  portfwd: "cocker-portfwd\none per published port" {class: component}
+  nc: "/usr/bin/nc\nApple-signed relay" {class: component}
+  switch: "L2 switch inside cockerd\nframes never cross networks" {class: core}
+  dns: "DNS resolver inside cockerd\nanswers names on your network only" {class: component}
+}
+
+nat: "Apple NAT · 192.168.64.0/24\neth0 — internet access" {class: data}
+
+front: "Network front" {
+  class: group-below
+  web: "web\neth0 + eth1" {class: vm}
+  api: "api\neth0 + eth1" {class: vm}
+}
+
+back: "Network back" {
+  class: group-below
+  db: "db\neth0 + eth1" {class: vm}
+}
+
+user -> host.portfwd: "-p 8080:80" {class: arrow-strong}
+host.portfwd -> host.nc {class: arrow}
+host.nc -> nat {class: arrow}
+nat -> front.web: "eth0" {class: arrow}
+host.switch <-> front.web: "eth1" {class: arrow}
+host.switch <-> front.api: "eth1" {class: arrow}
+host.switch <-> back.db: "eth1" {class: arrow}
+host.dns <- front.api: "vsock" {class: arrow}

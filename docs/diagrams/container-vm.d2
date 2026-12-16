@@ -1,0 +1,25 @@
+direction: down
+
+host: "On the Mac — under ~/.cocker" {
+  class: group
+  kernel: "kernel/\nLinux kernel from apple/container\n+ initrd holding cocker-init" {class: data}
+  rootfs: "Image layers\nunpacked as a directory" {class: data}
+  volume: "Named volume\none ext4 disk image" {class: data}
+  bind: "Bind mount\nany folder on the Mac" {class: data}
+  cockerd: "cockerd" {class: core}
+}
+
+vm: "One container = one VM" {
+  class: group-below
+  linux: "Linux kernel" {class: component}
+  init: "cocker-init — PID 1\nmounts, network, capabilities, USER" {class: core}
+  app: "Your process" {class: client}
+}
+
+host.kernel -> vm.linux: "boots" {class: arrow-strong}
+vm.linux -> vm.init: "starts" {class: arrow}
+vm.init -> vm.app: "starts, then reports\nits exit code" {class: arrow}
+host.rootfs -> vm.init: "virtiofs\nshared folder" {class: arrow}
+host.bind -> vm.init: "virtiofs" {class: arrow}
+host.volume -> vm.init: "virtio-blk\nreal block device" {class: arrow-strong}
+host.cockerd -> vm.init: "vsock\nexec, DNS" {class: arrow}
